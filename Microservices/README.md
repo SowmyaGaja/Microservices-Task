@@ -1,8 +1,9 @@
-# Microservices Application – Docker Compose
+# Node.js Microservices – Docker Compose Submission
 
-## Overview
+## 1. Project Overview
 
-This project containerizes four Node.js/Express microservices provided in the source repository:
+This project containerizes the Node.js/Express microservices orchestrated with Docker Compose across a shared bridge network (`microservices-network`), allowing the Gateway Service to route requests to backend services by container service name.
+
 
 | Service | Container port | Local URL |
 |---|---:|---|
@@ -11,144 +12,122 @@ This project containerizes four Node.js/Express microservices provided in the so
 | Order Service | 3002 | http://localhost:3002 |
 | Gateway Service | 3003 | http://localhost:3003 |
 
-The Gateway forwards requests to the User, Product, and Order services. All containers join the same user-defined Docker bridge network, so services can communicate using their Compose service names.
 
-## Project structure
+## 2. Project Structure
 
 ```text
 submission/
 ├── user-service/
 │   ├── Dockerfile
-│   └── .dockerignore
+│   ├── .dockerignore
+│   ├── app.js
+│   └── package.json
 ├── product-service/
 │   ├── Dockerfile
-│   └── .dockerignore
+│   ├── .dockerignore
+│   ├── app.js
+│   └── package.json
 ├── order-service/
 │   ├── Dockerfile
-│   └── .dockerignore
+│   ├── .dockerignore
+│   ├── app.js
+│   └── package.json
 ├── gateway-service/
 │   ├── Dockerfile
-│   └── .dockerignore
+│   ├── .dockerignore
+│   ├── app.js
+│   └── package.json
 ├── docker-compose.yml
 └── README.md
 ```
 
-The original `app.js` and `package.json` files must remain in each service folder alongside its Dockerfile. They are part of the supplied source code and are required by the Docker build.
+## 3. Prerequisites
 
-## Prerequisites
+- **Docker Desktop** (Windows/macOS) or **Docker Engine + Docker Compose plugin** (Linux) installed and running.
+- **PowerShell** (or terminal) and **Git** installed.
+- `curl.exe` on Windows PowerShell for API testing (`curl` in PowerShell is an alias for `Invoke-WebRequest`).
 
-- Docker Desktop installed and running (Windows/macOS) or Docker Engine with the Compose plugin (Linux).
-- The supplied service source files (`app.js` and `package.json`) copied into their matching folders in this `submission` directory.
+## 4. Setup and Run Instructions
 
-## Build and start all services
+1. Open a terminal or VS Code terminal in the `submission/` folder (where `docker-compose.yml` is located).
+2. Build the images and start all containers:
 
-Open PowerShell in the `submission` directory and run:
+   ```powershell
+   docker compose up --build
+   ```
 
-```powershell
-docker compose up --build
-```
+   To run in detached mode (background):
 
-To run the containers in the background:
+   ```powershell
+   docker compose up --build -d
+   ```
 
-```powershell
-docker compose up --build -d
-```
+3. Verify container status and port mappings:
 
-Check running containers:
+   ```powershell
+   docker compose ps
+   ```
 
-```powershell
-docker compose ps
-```
+4. View logs when needed:
 
-View logs:
+   ```powershell
+   docker compose logs -f
+   ```
 
-```powershell
-docker compose logs
-```
+5. Stop and clean up containers and networks:
 
-Follow logs for one service:
+   ```powershell
+   docker compose down
+   ```
 
-```powershell
-docker compose logs -f gateway-service
-```
+## 5. Testing Each Service
 
-## Test each service
+### Browser Checks
 
-Open these URLs in a browser:
+- **User Service:** `http://localhost:3000/users` (and `http://localhost:3000/health`)
+- **Product Service:** `http://localhost:3001/products` (and `http://localhost:3001/health`)
+- **Order Service:** `http://localhost:3002/orders` (and `http://localhost:3002/health`)
+- **Gateway Service:** `http://localhost:3003/api/users`, `http://localhost:3003/api/products`, `http://localhost:3003/api/orders`
 
-- User health: http://localhost:3000/health
-- Users: http://localhost:3000/users
-- Product health: http://localhost:3001/health
-- Products: http://localhost:3001/products
-- Order health: http://localhost:3002/health
-- Orders: http://localhost:3002/orders
-- Gateway health: http://localhost:3003/health
-- Gateway users: http://localhost:3003/api/users
-- Gateway products: http://localhost:3003/api/products
-- Gateway orders: http://localhost:3003/api/orders
-
-### Test with PowerShell
+### Command-Line (`curl.exe`) Checks
 
 ```powershell
-Invoke-RestMethod http://localhost:3000/health
-Invoke-RestMethod http://localhost:3000/users
-Invoke-RestMethod http://localhost:3001/products
-Invoke-RestMethod http://localhost:3002/orders
-Invoke-RestMethod http://localhost:3003/api/users
-Invoke-RestMethod http://localhost:3003/api/products
-Invoke-RestMethod http://localhost:3003/api/orders
-```
+# Direct service checks
+curl.exe http://localhost:3000/users
+curl.exe http://localhost:3001/products
+curl.exe http://localhost:3002/orders
 
-Create an order through the Gateway:
+# Gateway checks
+curl.exe http://localhost:3003/api/users
+curl.exe http://localhost:3003/api/products
+curl.exe http://localhost:3003/api/orders
 
-```powershell
-$body = @{ userId = 1; productId = 1 } | ConvertTo-Json
-Invoke-RestMethod -Uri http://localhost:3003/api/orders -Method Post -ContentType "application/json" -Body $body
-```
 
-Then list orders:
 
-```powershell
-Invoke-RestMethod http://localhost:3003/api/orders
-```
+## 6. Verification Screenshots
 
-The order service stores orders in memory. Orders are therefore not persistent and will be cleared when that service container is recreated.
 
-## Stop and clean up
+1. **Project Structure in VS Code (`submission/`):** Shows `gateway-service`, `order-service`, `product-service`,       ` user-service`, `docker-compose.yml`, and `README.md`.
+![Project Structure](image.png)
+2. **Docker Desktop Containers View:** Shows the `submission` stack running with ` user-service` (`3000:3000`), `order-service` (`3002:3002`), `product-service` (`3001:3001`), and `gateway-service` (`3003:3003`).
+![Docker Desktop Containers View](image-1.png)
+3. **`docker compose ps` Terminal Output:** Confirms all four containers are `Up` with ports mapped to `0.0.0.0:3000`–`3003`.
+![Docker compose Terminal Output](image-2.png)
+4. **`curl.exe` Direct Service Responses:** Shows JSON responses for `localhost:3000/users` (John Doe, Jane Smith), `localhost:3001/products` (Laptop, Phone), and `localhost:3002/orders` (`[]`).
+![Curl Response](image-3.png)
+5. **Browser Endpoint Responses:** Confirms `http://localhost:3000/users`, `http://localhost:3001/products`, and `http://localhost:3002/orders` load cleanly in the browser.
+![user](image-4.png)
+![Products](image-5.png)
+![Order](image-6.png)
 
-Stop the containers:
+## 7. Troubleshooting Tips
 
-```powershell
-docker compose down
-```
+- **Docker daemon not running:** Start Docker Desktop and wait for the engine status to show ready before running `docker compose`.
+- **Port conflict (`3000`–`3003` already in use):** Stop conflicting local Node processes or adjust the left-hand host port in `docker-compose.yml` (e.g., `"3010:3000"`).
+- **Gateway routing errors:** Confirm all services are `Up` via `docker compose ps`, check logs with `docker compose logs gateway-service`, and verify internal calls use service names rather than `localhost`.
+- **Code or Dockerfile changes not appearing:** Rebuild images with `docker compose up --build`.
 
-To stop containers and remove the Compose-created network, use the same command. To rebuild images after changing source files:
-
-```powershell
-docker compose up --build
-```
-
-## Troubleshooting
-
-1. **Docker daemon is not running:** Start Docker Desktop and wait until it reports that Docker is running.
-2. **Port already allocated:** Another application may be using ports 3000–3003. Stop that application or change the host-side port in `docker-compose.yml`.
-3. **Build cannot find `package.json` or `app.js`:** Confirm that the original source files are in the matching service folder beside its Dockerfile.
-4. **Gateway returns an error:** Check all backend containers with `docker compose ps` and inspect logs using `docker compose logs user-service product-service order-service gateway-service`.
-5. **A code or dependency change is not reflected:** Run `docker compose down` followed by `docker compose up --build`.
-6. **View container output:** Use `docker compose logs -f <service-name>`.
-
-## Screenshots for assignment submission
-
-After running the application successfully on your own computer, capture and add genuine screenshots showing:
-
-1. `docker compose ps` with all four containers running.
-2. Browser output for the User and Product endpoints.
-3. Browser output for the Gateway endpoints (for example `/api/users` and `/api/products`).
-4. A successful POST request creating an order and the subsequent GET response.
-
-Insert the screenshots below or add them to a `screenshots/` folder and link them here. Screenshots are intentionally not fabricated; capture them after local validation.
-
-## GitHub submission
+## 8.  GitHub submission
 
 1. Fork the instructor-provided repository on GitHub.
 2. Copy the completed submission files into the appropriate repository location, keeping the original service source files.
